@@ -1,0 +1,132 @@
+Bonjour Replit j’aimerais que tu m’aides à développer un Site Web de commande BiocarryLife Cameroun
+1. Contexte et identité de la marque
+Développe un site web complet pour BiocarryLife, une entreprise camerounaise (Douala) spécialisée dans les produits bio (cacao, café, produits alimentaires bio, cosmétiques, bien-être/thérapeutique) et la restauration événementielle, active depuis 2014. Tu vas utiliser le logo.jpg comme logo et Favicon du site Web intégrale.
+Insérer mes produits dans le site qui se trouve dans le dossier images
+Slogan : « Tout est bio chez nous »
+Charte graphique (basée sur le logo fourni) :
+•	Vert principal (feuille/texte "biocarry") : à utiliser comme couleur primaire
+•	Vert clair/tilleul : couleur secondaire/accent
+•	Jaune/or : couleur d'accentuation (boutons, badges promo, étoiles avis)
+•	Blanc : fond en mode clair
+•	Prévoir une palette complète (primary/secondary/accent/success/danger/dark/light) dérivée de ces teintes, avec des variantes adaptées au mode sombre (contrastes suffisants, jamais de texte gris clair sur fond blanc ni foncé sur fond noir).
+•	Utiliser des icônes (Font Awesome, Bootstrap Icons ou Lucide) et non des emojis, partout dans l'interface.
+2. Stack technique imposée
+•	Frontend : HTML5, CSS3, Bootstrap 5, JavaScript (vanilla ou avec un peu de jQuery si nécessaire)
+•	Backend : PHP (orienté objet si possible, avec PDO pour la base de données — jamais mysqli en requêtes brutes, pour éviter les injections SQL)
+•	Base de données : MySQL
+•	Interactions dynamiques : tout ce qui doit se faire "sans recharger la page" (panier, ajout/suppression produits, changement de langue, changement de thème, filtres, recherche admin) doit être fait en AJAX (fetch/XHR) avec des endpoints PHP dédiés retournant du JSON.
+•	Animations : bibliothèque AOS (Animate On Scroll) pour les apparitions au scroll.
+•	Responsive : mobile-first, testé sur mobile, tablette, desktop (grille Bootstrap).
+•	Sécurité de base à respecter : 
+o	Mots de passe admin hachés (password_hash / password_verify)
+o	Requêtes préparées (PDO) partout
+o	Protection CSRF sur les formulaires admin
+o	Validation et assainissement des entrées côté serveur (pas seulement côté client)
+o	Protection contre les tentatives de connexion répétées (limitation de tentatives)
+o	Fichiers uploadés (images produits) validés en type/taille avant stockage
+________________________________________
+3. Structure générale du site
+Le site comporte deux univers distincts :
+1.	Espace public / utilisateur (aucune connexion requise pour naviguer et commander)
+2.	Espace Administration (protégé par authentification)
+3.1 Menu principal (Espace utilisateur)
+•	Accueil
+•	BiocarryLife (Production Cacao, Production Café — présentation de la filière/production)
+•	Produits Bio (sous-catégories : Produits alimentaires, Produits Cosmétiques, Bien-être et thérapeutique)
+•	Restauration (Coffee Event, Location de Salle)
+•	Nos Boutiques : 
+o	Boutique du Palais 2000, Bonanjo, Douala, Cameroun
+o	Boutique face à la SCB, Bonanjo, Douala, Cameroun
+o	(afficher chaque boutique avec sa carte Google Maps intégrée — voir section 6)
+•	Nous Contacter
+3.2 Éléments transversaux (toutes les pages)
+•	Sélecteur de langue FR/EN (FR par défaut), changement instantané sans rechargement (contenu chargé dynamiquement ou via des attributs data-i18n + fichiers de traduction JSON)
+•	Bouton bascule Mode clair / Mode sombre, préférence mémorisée (localStorage) et appliquée dès le chargement (éviter le flash de mauvais thème)
+•	Bouton "Retour en haut de page" flottant, apparaît après un certain scroll
+•	Bouton flottant WhatsApp (au-dessus du bouton retour en haut), toujours visible, redirige vers une conversation WhatsApp pré-remplie
+•	Icônes réseaux sociaux dans le footer : Facebook, WhatsApp, LinkedIn, TikTok (liens réels fournis en section 6), s'ouvrant dans un nouvel onglet
+•	Horaires d'ouverture affichés : 06h00 – 23h00 (avec indicateur visuel "Ouvert / Fermé")
+•	Numéros de téléphone cliquables : 
+o	Sur mobile : tel: pour lancer l'appel directement
+o	Prévoir aussi un lien https://wa.me/ pour WhatsApp
+o	Affichage clair des deux numéros : +237 690 316 041 / +237 674 493 242
+4. Catalogue produits et panier (fonctionnalité centrale)
+4.1 Fiche produit
+Chaque produit possède : image, nom, description courte, catégorie/sous-catégorie, prix, badge "Populaire" (optionnel), prix barré + prix promo (optionnel), statut (disponible/rupture de stock).
+4.2 Panier dynamique
+•	Ajout au panier depuis n'importe quelle fiche produit ou liste, avec sélection de la quantité
+•	Le panier (icône avec compteur dans le header) s'ouvre en offcanvas/modal Bootstrap, sans rechargement
+•	Ajout/suppression/modification de quantité met à jour instantanément : sous-total par ligne, total général, nombre d'articles
+•	Le panier est conservé en session côté client (localStorage) tant que la commande n'est pas finalisée, pour survivre à une navigation entre pages
+•	Bouton "Commander via WhatsApp" : 
+1.	Le récapitulatif de commande (liste des produits, quantités, prix unitaires, total général, éventuellement nom/téléphone du client si renseigné dans un petit formulaire préalable) est d'abord enregistré en base de données (table commandes + lignes de commande), avec un statut initial "Nouvelle"
+2.	Puis l'utilisateur est redirigé vers WhatsApp (https://wa.me/237690316041?text=...) avec un message pré-rempli et encodé en URL contenant le récapitulatif complet et le total
+3.	Ainsi, même si le client abandonne la conversation WhatsApp, BiocarryLife garde une trace exploitable de la commande
+4.3 Filtres et recherche (front)
+•	Filtrage par catégorie/sous-catégorie
+•	Barre de recherche produit en direct (AJAX, sans rechargement)
+•	Tri (prix croissant/décroissant, popularité, nouveauté)
+Ne pas exiger de connexion côté public : cela alourdirait le parcours d'achat et n'est pas nécessaire puisque la finalisation se fait via WhatsApp. Un simple champ nom/téléphone/ville optionnel avant la redirection WhatsApp suffit pour enrichir la donnée de commande côté admin.
+1.	Formulaire de contact en plus du numéro affiché, avec enregistrement en base + notification admin
+2.	Section Avis clients (étoiles + commentaire), affichée sur la page d'accueil/produits, modérée par l'admin. On peut mettre des premiers avis fictifs déjà.
+3.	Page « Mentions légales / Politique de confidentialité », utile pour la crédibilité et pour toute conformité future
+Sauvegarde du panier même si l'utilisateur ferme l'onglet et revient plus tard (localStorage), pour ne pas perdre une commande en cours
+Une Section FAQ…
+5. Espace Administration (Infos de connexion : Login : Biocarrylife / Mot de passe : Biocarrylife@2026)
+5.1 Authentification
+•	Page de connexion dédiée (login/mot de passe), design distinct de l'espace public
+•	Mot de passe haché en base (jamais en clair)
+•	Déconnexion manuelle + déconnexion automatique après 10 minutes d'inactivité.
+5.2 Tableau de bord
+Vue d'ensemble avec cartes statistiques et graphiques (Chart.js recommandé) :
+•	Nombre total de produits / produits populaires / produits en promotion
+•	Nombre de commandes (total, par statut)
+•	Nombre de visiteurs (compteur simple de vues de pages)
+•	Nombre d'avis clients reçus
+•	Nombre de messages de contact reçus
+•	Graphique d'évolution des commandes (par jour/semaine/mois)
+•	Graphique des catégories les plus commandées
+5.3 Gestion des produits
+•	Ajouter / Modifier / Supprimer un produit
+•	Upload et gestion d'image (avec aperçu avant validation)
+•	Marquer un produit comme "Populaire" (le fait remonter en tête de liste côté public)
+•	Gérer la promotion : prix normal + prix promo (le prix normal s'affiche barré automatiquement côté public si une promo est active)
+•	Recherche et filtres dans la liste admin (par nom, catégorie, statut, popularité)
+•	Activer/désactiver la disponibilité d'un produit (rupture de stock)
+5.4 Gestion des catégories
+•	Créer / Modifier / Supprimer des catégories et sous-catégories
+•	Réorganiser l'ordre d'affichage (drag & drop si possible, sinon champ "ordre")
+5.5 Gestion des commandes
+•	Liste de toutes les commandes avec : date/heure, nom client, téléphone, ville, produits commandés, montant total, statut
+•	Statuts : Nouvelle, Livrée, Annulée (changement de statut en un clic, sans rechargement)
+•	Recherche (par nom, téléphone, référence commande) et filtrage (par statut, par date)
+•	Notification visuelle (badge, son discret optionnel, ou centre de notifications) quand une nouvelle commande arrive — vérification périodique en AJAX (polling) ou au chargement du tableau de bord
+•	Export possible des commandes (CSV ou PDF) pour la comptabilité
+5.6 Gestion des avis clients
+•	Modération des avis soumis par les visiteurs (afficher / masquer / supprimer)
+5.7 Gestion des messages de contact
+•	Liste des messages envoyés depuis le formulaire "Nous Contacter", avec statut lu/non lu
+5.8 Paramètres généraux
+•	Modifier les numéros de téléphone/WhatsApp affichés sur le site
+•	Modifier les liens vers les réseaux sociaux (Facebook, WhatsApp, LinkedIn, TikTok)
+•	Modifier le mot de passe Admin
+•	Modifier les liens Google Maps
+Historique/traçabilité : garder un log des actions admin importantes (qui a modifié quel produit, par exemple), utile en cas de plusieurs utilisateurs admin
+6. Informations réelles à intégrer
+Téléphone / WhatsApp : +237 690 316 041 — +237 674 493 242 
+Horaires : 06h00 – 23h00, tous les jours
+Boutiques :
+•	Boutique du Palais 2000, Bonanjo, Douala, Cameroun
+•	Boutique face à la SCB Bonanjo, Douala, Cameroun
+Réseaux sociaux :
+•	Facebook : https://www.facebook.com/profile.php?id=61589369042513
+•	TikTok : https://www.tiktok.com/@biocarrylife
+•	LinkedIn : https://www.linkedin.com/in/jean-aim%C3%A9-wokhui-03a1b2235/
+•	WhatsApp : lien direct wa.me avec les numéros ci-dessus
+Google Maps (à intégrer en iframe responsive, avec loading="lazy") :
+<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d994.9797715151644!2d9.697431351593949!3d4.036934539878501!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x10611362da762491%3A0xe1e447e43a2ba8c8!2sBiocarrylife!5e0!3m2!1sfr!2scm!4v1784965553904!5m2!1sfr!2scm" width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+(Adapter en width:100% et hauteur responsive pour respecter le design mobile-first.)
+8. Livrables attendus de l'IA développeuse
+1.	Arborescence complète des fichiers/dossiers du projet (public/, admin/, includes/, assets/, config/, etc.)
+2.	Script SQL de création de la base de données 
+3.	Code source complet (HTML/PHP/CSS/JS/MYSQL) commenté
